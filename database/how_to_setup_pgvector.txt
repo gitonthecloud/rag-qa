@@ -1,0 +1,47 @@
+1. Install the pgvector extension for current version of PostgreSQL:
+
+psql --version   # note the major version, e.g. 14
+sudo apt install postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+sudo apt install postgresql-14-pgvector   # change 14 to match
+
+2. Then create a user and database for the project, and install the schema as the postgres superuser:
+
+cd /tmp  # do this to avoid this warning: could not change directory to ...: Permission denied
+sudo -u postgres createuser --pwprompt raguser
+sudo -u postgres createdb --owner=raguser ragdb
+sudo -u postgres psql -d ragdb -c "CREATE EXTENSION IF NOT EXISTS vector;"
+psql -h localhost -U raguser -d ragdb -v ON_ERROR_STOP=1 -f db_init.sql
+
+Verify table is created:
+psql -h localhost -U raguser -d ragdb
+\dt
+\d chunks
+
+If needed, check pg instances of different postgres versions:
+run pg_lsclusters to see which port each uses.
+
+
+3. Point the app at it, using the chosen password:
+
+export DB_HOST=<host>
+export DB_PORT=<port_number>
+export DB_NAME=<rag_db_name>
+export DB_USER=<rag_user_name>
+export DB_PASSWORD=<rag_user_password>
+export GOOGLE_API_KEY=<google_api_key>
+python store.py
+uvicorn api:app --reload
+
+4. Try it:
+
+Open http://localhost:8000/docs to try it in the browser
+
+or run on command line:
+curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Which cities are ingested?"}'
+
+
+
+
