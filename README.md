@@ -277,3 +277,11 @@ After the rerun, it can be seen that the agent has replied accurately.
 - Tighten the evaluation keywords
 - Add harder test cases
 - Add LLM-as-judge scoring, compare its results against keyword checks, and human review.
+
+
+## Licence
+
+© 2026 Swee Hing Lee (All rights reserved)
+
+This repository is publicly viewable for portfolio and evaluation purposes only; it is not open source.
+
