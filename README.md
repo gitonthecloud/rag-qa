@@ -15,7 +15,7 @@ This is a personal portfolio project and is not affiliated with or endorsed by F
 
 ## How it works
 
-The source documents are split into chunks, embedded and stored in PostgreSQL with pgvector. Questions received through a FastAPI endpoint are matched against these chunks, and and AI agent (based on Google Gemini) generates an answer from the most relevant ones, citing the source files.
+The source documents are split into chunks, embedded and stored in PostgreSQL with pgvector. Questions received through a FastAPI endpoint are matched against these chunks, and an AI agent (based on Google Gemini) generates an answer from the most relevant ones, citing the source files.
 
 ```mermaid
 flowchart LR
