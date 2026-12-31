@@ -1,0 +1,7 @@
+pydantic-ai
+fastembed
+numpy
+fastapi
+uvicorn
+psycopg[binary]
+pgvector
