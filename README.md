@@ -43,7 +43,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export GOOGLE_API_KEY=<your-google-api-key>
 
-Install the pgvector extension for current version of PostgreSQL:
+# Install the pgvector extension for current version of PostgreSQL:
 psql --version   # note the major version, e.g. 14
 sudo apt install postgresql-common
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
@@ -60,12 +60,12 @@ sudo -u postgres createdb --owner=raguser ragdb
 sudo -u postgres psql -d ragdb -c "CREATE EXTENSION IF NOT EXISTS vector;"
 psql -h localhost -U raguser -d ragdb -v ON_ERROR_STOP=1 -f database/db_init.sql
 
-Verify table is created:
+# Verify table is created:
 psql -h localhost -U raguser -d ragdb
 \dt
 \d chunks
 
-Load source documents into database:
+# Load source documents into database:
 export DB_HOST=<host>
 export DB_PORT=<port_number>
 export DB_NAME=<rag_db_name>
@@ -73,7 +73,7 @@ export DB_USER=<rag_user_name>
 export DB_PASSWORD=<rag_user_password>
 python store.py --load
 
-Start an API for the RAG app:
+# Start an API for the RAG app:
 export GOOGLE_API_KEY=<google_api_key>
 uvicorn api:app --reload
 ```
@@ -101,7 +101,6 @@ The test set covers direct and paraphrased questions, a calculation, a multi-doc
 
 `evaluate.py` uses the same database search and answer code as the API. It does not test the HTTP layer.
 
-Th
 
 #### Result of 1st run
 
@@ -201,15 +200,9 @@ Result output:
 | cited | Answer cites the expected files | 10/11 | 12/12 |
 | refused | Says "I don't know" when it should | 4/4 | 4/4 |
 
-<span style="
-    font-size: 10px;
-    display: block;
-    width: 380px;
-    text-align: center;
-    margin: 0 auto;
-">
-Ran on [30th Dec 2026] with 15 test questions, gemini-3.5-flash-lite, bge-small-en-v1.5, top 3 chunks, maximum 800 characters per chunk.
-</span>
+<div align="center">
+    <sub>Ran on [30th Dec 2026] with 16 test questions, gemini-3.5-flash-lite, bge-small-en-v1.5, top 3 chunks, maximum 800 characters per chunk.</sub>
+</div>
 
 The evaluation results for these two "false premise" tests are:
 
@@ -235,7 +228,7 @@ The evaluation results for these two "false premise" tests are:
 
 ```
 
-After the rerun, it can be seen that the agent has replied accurately.
+After the rerun, it can be seen that the agent has replied with expected response.
 
 ## Design decisions
 
