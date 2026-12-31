@@ -1,0 +1,17 @@
+does the subheading in the documents help improve rag? what happens if I remove them?
+if there are many sentences in a paragraph, and I split them into smaller paragraphs or one line per paragraph, would that affect rag in any way?
+Working out how chunks split at blank lines.
+
+1. Subheadings usually help. A sentence such as "Earning or redeeming at least once a year keeps them" doesn't say what "them" is. A nearby "Points expiry" heading gives the embedding and Gemini that context. Remove them and most of your documents would work much the same, because they're short and the sentences mostly name their subject. Any effect would show on vaguer questions.
+
+My chunker has a weakness here. It treats a heading as just another paragraph, so a heading can end up at the end of one chunk while its text starts the next. A common fix is to split at headings and put the page title and subheading at the top of each chunk.
+
+2. It depends on whether you add blank lines. chunk() splits only at blank lines, then packs paragraphs together up to 800 characters.
+
+One sentence per line, with no blank lines: chunking is unchanged, and the effect on retrieval should be negligible.
+Blank lines between sentences: there are more places to split. A file under 800 characters still becomes one chunk, but a longer one may separate sentences that belong together.
+One very long paragraph: it stays as a single chunk however long it is. The embedding model reads only about 512 tokens, so text beyond that doesn't affect the search.
+
+Keep each paragraph to one idea, so it still makes sense if it's retrieved on its own. To see what your edits do, print the chunks:
+
+python -c "import rag; [print('---', s, '---', t, sep='\n') for s, t in rag.index()[0]]"

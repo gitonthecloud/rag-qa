@@ -1,0 +1,28 @@
+Why is it not accurate to call the RAG app an AI agent when it used a Pydantic AI agent instance?
+
+The class name describes what the library can do, not what your app does with it. In qa.py, the Agent has no tools and makes one model call.
+
+"Agent" usually means the model decides what to do next: whether to search, what to search for, whether to search again, and when to answer. In your app, your Python code decides all of that:
+
+question → search (always, once) → one Gemini call → answer
+
+Your cat app is closer to an agent, because the model chooses whether to call the Cat API tool.
+
+Definitions vary, so calling it an agent isn't strictly wrong. But an interviewer may ask what it decides for itself, and "RAG application, using Pydantic AI for the model call" avoids that problem.
+
+If you want it to be a RAG agent, give it the search as a tool. In outline:
+
+python
+agent = Agent(rag.MODEL, instructions=(
+    "Use search_docs to find information before answering. "
+    "Answer only from what it returns and cite the source file. "
+    "If it isn't there, reply exactly: I don't know."))
+
+@agent.tool_plain
+def search_docs(query: str) -> str:
+    """Search the rewards program documents."""
+    return "\n\n".join(f"[{s}]\n{text}" for s, text, _ in search(query))
+
+The model can then reword the query or search more than once, which may help with multi-part questions. The costs are more requests per question, less predictable behaviour, and the chance it answers without searching. You'd also need to change how answer() collects sources, and add a check that the tool was called.
+
+Keeping both versions and comparing their evaluation results and request counts would give you something useful to discuss in an interview.
