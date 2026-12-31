@@ -50,11 +50,10 @@ sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
 sudo apt install postgresql-14-pgvector   # change 14 to match
 ```
 
-    Then create a user and database for the project, and install the schema as raguser:
-
-> NOTE: It is safe to ignore the warning ***could not change directory to ...: Permission denied***
+> NOTE: When creating the raguser using postgres, it is safe to ignore the warning ***could not change directory to ...: Permission denied***
 
 ```bash
+# Then create a user and database for the project, and install the schema as raguser:
 sudo -u postgres createuser --pwprompt raguser
 sudo -u postgres createdb --owner=raguser ragdb
 sudo -u postgres psql -d ragdb -c "CREATE EXTENSION IF NOT EXISTS vector;"
@@ -132,15 +131,10 @@ Result output:
 | cited | Answer cites the expected files | 10/11 |
 | refused | Says "I don't know" when it should | 4/4 |
 
-<span style="
-    font-size: 10px;
-    display: block;
-    width: 380px;
-    text-align: center;
-    margin: 0 auto;
-">
-Ran on [30th Dec 2026] with 15 test questions, gemini-3.5-flash-lite, bge-small-en-v1.5, top 3 chunks, maximum 800 characters per chunk.
-</span>
+<div align="center">
+    <sub>Ran on [30th Dec 2026] with 15 test questions, gemini-3.5-flash-lite, bge-small-en-v1.5, top 3 chunks, maximum 800 characters per chunk.</sub>
+    </br>
+</div>
 
 The above result showed that the "false premise" test has failed. The evaluation result for this test was
 
@@ -202,6 +196,7 @@ Result output:
 
 <div align="center">
     <sub>Ran on [30th Dec 2026] with 16 test questions, gemini-3.5-flash-lite, bge-small-en-v1.5, top 3 chunks, maximum 800 characters per chunk.</sub>
+    </br>
 </div>
 
 The evaluation results for these two "false premise" tests are:
