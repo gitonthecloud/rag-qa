@@ -30,7 +30,7 @@ export DB_NAME=<rag_db_name>
 export DB_USER=<rag_user_name>
 export DB_PASSWORD=<rag_user_password>
 export GOOGLE_API_KEY=<google_api_key>
-python store.py
+python store.py --load
 uvicorn api:app --reload
 
 4. Try it:
