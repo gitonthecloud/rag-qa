@@ -41,7 +41,6 @@ flowchart LR
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export GOOGLE_API_KEY=<your-google-api-key>
 
 # Install the pgvector extension for current version of PostgreSQL:
 psql --version   # note the major version, e.g. 14
