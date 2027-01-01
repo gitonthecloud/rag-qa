@@ -16,7 +16,7 @@ from store import create_context, search
 
 log = logging.getLogger("rag_qa")
 if not log.handlers:
-    log.addHandler(logging.StreamHandler())  # stderr, which hosts like Render collect
+    log.addHandler(logging.StreamHandler())  # stderr, which is collected by hosting platform
     log.setLevel(logging.INFO)
     log.propagate = False
 
@@ -44,11 +44,17 @@ def answer(question: str) -> tuple[str, list[str]]:
         context, sources = create_context(hits)
         result = agent.run(f"Context:\n{context}\n\nQuestion: {question}")
 
-        usage = result.usage
-        record.update(answer=result.output, input_tokens=usage.input_tokens,
-                      output_tokens=usage.output_tokens)
+        usage = getattr(result, 'usage', None)
+        output = getattr(result, 'output', None)
+        record.update(
+            answer=str(output),
+        #     tools=[p.tool_name for m in result.all_messages() for p in m.parts if isinstance(p, ToolCallPart)],
+        #     requests=getattr(usage, 'requests', None),
+            input_tokens=getattr(usage, 'input_tokens', None),
+            output_tokens=getattr(usage, 'output_tokens', None)
+        )
 
-        return result.output, sources
+        return output, sources
 
     except Exception as exc:
         record["error"] = f"{type(exc).__name__}: {exc}"
@@ -57,5 +63,9 @@ def answer(question: str) -> tuple[str, list[str]]:
         record["seconds"] = round(time.perf_counter() - start, 2)
         log.info(json.dumps(record, ensure_ascii=False))
 
+def run():
+    ans = answer(" ".join(sys.argv[1:]) or "Do my points expire?")
+    print(ans[0])
+
 if __name__ == "__main__":
-    print(answer(" ".join(sys.argv[1:]) or "Do my points expire?")[0])
+    run()
