@@ -12,8 +12,8 @@ Checks that:
 import json
 
 import pytest
-from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.messages import ModelResponse, TextPart
+from pydantic_ai.models.function import FunctionModel
 
 import qa
 from agent import agent
