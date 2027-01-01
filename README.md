@@ -73,7 +73,7 @@ python store.py --load
 
 # Start an API for the RAG app:
 export GOOGLE_API_KEY=<google_api_key>
-uvicorn api:app --reload
+uvicorn api:app --reload --app-dir src
 ```
 
 Try it:
