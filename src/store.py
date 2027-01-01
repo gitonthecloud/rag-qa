@@ -1,14 +1,22 @@
-"""Stores embeddings in PostgreSQL. Usage: python store.py  (re-loads everything in docs/)"""
+"""
+Stores embeddings in PostgreSQL.
+
+Usage:
+python src/store.py          # load changed, new and deleted files
+python src/store.py --force  # load everything (use this after changing chunking or the embedding model)
+"""
 
 import argparse
+import hashlib
 import os
-from os.path import basename
+from pathlib import Path
 
 import psycopg
 from pgvector.psycopg import register_vector
 
 import embed
 
+DOCS = Path(__file__).resolve().parent.parent / "docs"
 
 def connect():
     conn = psycopg.connect(
@@ -29,19 +37,43 @@ def connect():
     return conn
 
 
-def load():
-    """ Embeds all documents in docs/ and store them into PostgreSQL """
+def plan(current: dict[str, str], stored: dict[str, str], force: bool = False):
+    """Compare {file: hash} maps and return (files to index, files to delete)."""
 
-    items, vectors = embed.index()
-    with connect() as conn:  # one transaction: commits only if everything works
+    # if a file's current hash differs from its stored hash, it has changed.
+    changed = sorted(f for f, h in current.items() if force or stored.get(f) != h)
 
-        # For a small vector db, recreating from scratch might be acceptable.
-        # Large system would only add deltas, based on document hash
-        conn.execute("TRUNCATE chunks")
-        for (source, text), vector in zip(items, vectors, strict=False):
-            conn.execute("INSERT INTO chunks (source, content, embedding) VALUES (%s, %s, %s)",
-                         (source, text, vector))
-    print(f"Loaded {len(items)} chunks")
+    # previously stored files that do not exist now should be removed
+    removed = sorted(set(stored) - set(current))
+
+    return changed, removed
+
+
+def load(force: bool = False):
+    # calculates one hash per document
+    texts = {p.name: p.read_text(encoding="utf-8") for p in DOCS.glob("*.md")}
+    if not texts:
+        raise SystemExit(f"No Markdown files in {DOCS}; index left unchanged")
+    current = {name: hashlib.sha256(t.encode()).hexdigest() for name, t in texts.items()}
+
+    with connect() as conn:  # one transaction
+        # All chunks from the same document has identical source and doc_hash.
+        # Use DISTINCT to remove duplicate rows.
+        # fetchall returns a list of tuples which is then converted to a dict {file:hash,...}
+        stored = dict(conn.execute("SELECT DISTINCT source, doc_hash FROM chunks").fetchall())
+
+        changed, removed = plan(current, stored, force)
+        for name in changed + removed:
+            conn.execute("DELETE FROM chunks WHERE source = %s", (name,))
+        for name in changed:
+            parts = embed.chunk_by_headings(texts[name])
+            if not parts:
+                continue
+            for part, vector in zip(parts, embed.embed(parts), strict=True):
+                conn.execute(
+                    "INSERT INTO chunks (source, content, embedding, doc_hash) VALUES (%s, %s, %s, %s)",
+                    (name, part, vector, current[name]))
+    print(f"Indexed: {changed or 'nothing'}; removed: {removed or 'nothing'}")
 
 
 def search(question: str, k: int = 3):
@@ -69,17 +101,13 @@ def create_context(search_results):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--load", action="store_true")
+    parser = argparse.ArgumentParser(
+        description="Load source documents into PostgreSQL vector db.",
+        epilog="Without --force, only new, changed or deleted documents are loaded."
+    )
+    parser.add_argument("--force",
+                        action="store_true",
+                        help="delete all db chunks, reload from docs")
     args = parser.parse_args()
 
-    if args.load:
-        try:
-            ans = input(f'WARNING: All {os.getenv("DB_NAME")}.chunk records will be deleted. Do you want to proceed? (Y/N)')
-            if ans == 'Y':
-                load()
-        except KeyboardInterrupt:
-            print()
-            exit()
-    else:
-        print(f'usage: python {basename(__file__)} --load')
+    load(force=args.force)
