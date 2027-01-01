@@ -10,6 +10,7 @@ from qa import ModelError, SearchError, answer
 app = FastAPI(title="RAG Q&A")
 
 usage = {"day": date.today(), "count": 0}
+MAX_DAILY_LIMIT = 10
 
 class Question(BaseModel):
     question: str = Field(min_length=3, max_length=500)
@@ -21,11 +22,16 @@ class Reply(BaseModel):
 
 
 def daily_limit():
-    """ Calculates daily limit, throws exception when usage reaches 50. """
+    """
+    Calculates daily limit, throws exception when usage reaches MAX_DAILY_LIMIT.
+    NOTE: This is a simple in-memory counter, which will reset when the server restarts.
+    It provides a basic safeguard against abuse against your Google Gemini quota.
+    For production, consider using a persistent store.
+    """
 
     if usage["day"] != date.today():
         usage.update(day=date.today(), count=0)
-    if usage["count"] >= 50:
+    if usage["count"] >= MAX_DAILY_LIMIT:
         raise HTTPException(429, "Daily demo limit reached")
     usage["count"] += 1
 

@@ -66,7 +66,7 @@ def test_ask_maps_failures_to_http_errors(monkeypatch, error, status):
 
 
 def test_daily_limit_blocks_further_requests(calls):
-    api.usage["count"] = 49
+    api.usage["count"] = api.MAX_DAILY_LIMIT - 1
     assert client.post("/ask", json=QUESTION).status_code == 200
     assert client.post("/ask", json=QUESTION).status_code == 429
     assert len(calls) == 1
